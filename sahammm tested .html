@@ -1,0 +1,2462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saham STOCKA by GGHS</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            margin: 0;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            background-color: #1e1e1e;
+            padding: 12px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.7);
+
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .header-title {
+            margin: 0;
+            color: #4caf50;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            gap: 8px;
+
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .header-title h2 {
+            margin: 0;
+            font-size: 17px;
+        }
+
+        .mode-button {
+            background-color: #2196F3;
+            color: white;
+            padding: 8px 10px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .mode-button:hover {
+            background-color: #0b7dda;
+        }
+
+        /* =========================
+           CARD
+        ========================= */
+
+        .card {
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        /* =========================
+           TOP UP
+        ========================= */
+
+        .topup-group {
+            display: flex;
+            gap: 7px;
+            margin-top: 10px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            min-width: 0;
+
+            padding: 11px;
+
+            border-radius: 6px;
+            border: 1px solid #444;
+
+            background: #333;
+            color: white;
+
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+
+            font-weight: bold;
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .btn-topup {
+            background-color: #2196F3;
+            color: white;
+            padding: 11px 13px;
+        }
+
+        .btn-topup:hover {
+            background-color: #0b7dda;
+        }
+
+        /* =========================
+           SAHAM
+        ========================= */
+
+        .stock-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            padding: 11px;
+
+            background: #333;
+            border-radius: 6px;
+
+            margin-bottom: 7px;
+
+            cursor: pointer;
+
+            border: 2px solid transparent;
+
+            transition: 0.2s;
+        }
+
+        .stock-item:hover {
+            background: #3a3a3a;
+        }
+
+        .stock-item.active {
+            border-color: #2196F3;
+            background: #3d3d3d;
+        }
+
+        .stock-name {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .stock-price {
+            font-weight: bold;
+            text-align: right;
+            font-size: 14px;
+        }
+
+        .up {
+            color: #4caf50;
+        }
+
+        .down {
+            color: #f44336;
+        }
+  
+  /* =========================
+   TOMBOL TARIK DANA
+========================= */
+
+.btn-withdraw {
+    background-color: #ff9800;
+    color: white;
+    padding: 11px 13px;
+}
+
+.btn-withdraw:hover {
+    background-color: #f57c00;
+}
+
+
+/* =========================
+   POPUP TARIK DANA
+========================= */
+
+.withdraw-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.75);
+
+    justify-content: center;
+    align-items: center;
+
+    z-index: 9999;
+}
+
+.withdraw-window {
+    width: 90%;
+    max-width: 380px;
+
+    background: #242424;
+    border-radius: 12px;
+    padding: 20px;
+
+    box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+
+    animation: popupIn 0.2s ease;
+}
+
+@keyframes popupIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.withdraw-title {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.withdraw-label {
+    display: block;
+    font-size: 12px;
+    color: #aaa;
+    margin-top: 12px;
+    margin-bottom: 5px;
+}
+
+.withdraw-select {
+    width: 100%;
+    padding: 11px;
+
+    border-radius: 6px;
+    border: 1px solid #444;
+
+    background: #333;
+    color: white;
+
+    font-size: 14px;
+}
+
+.withdraw-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
+.btn-confirm-withdraw {
+    flex: 1;
+    background: #ff9800;
+    color: white;
+    padding: 12px;
+}
+
+.btn-cancel-withdraw {
+    flex: 1;
+    background: #555;
+    color: white;
+    padding: 12px;
+}
+
+
+/* =========================
+   LOADING 5 DETIK
+========================= */
+
+.withdraw-loading {
+    display: none;
+    text-align: center;
+    padding: 15px 0;
+}
+
+.withdraw-loading-text {
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.withdraw-countdown {
+    font-size: 28px;
+    color: #ff9800;
+    font-weight: bold;
+}
+
+  /* =========================
+   SCROLL DAFTAR SAHAM
+========================= */
+
+#stock-list {
+    height: 330px;
+    max-height: 330px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 6px;
+    scroll-behavior: smooth;
+
+    scrollbar-width: thin;
+    scrollbar-color: #555 #222;
+}
+
+/* Scrollbar */
+
+#stock-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+#stock-list::-webkit-scrollbar-track {
+    background: #222;
+    border-radius: 10px;
+}
+
+#stock-list::-webkit-scrollbar-thumb {
+    background: #555;
+    border-radius: 10px;
+}
+
+#stock-list::-webkit-scrollbar-thumb:hover {
+    background: #777;
+}
+
+
+/* =========================
+   MODE DESKTOP
+========================= */
+
+body.desktop-mode #stock-list {
+    height: 350px;
+    max-height: 350px;
+}
+
+
+/* =========================
+   MODE HP
+========================= */
+
+body:not(.desktop-mode) #stock-list {
+    height: 330px;
+    max-height: 330px;
+}
+
+
+/* =========================
+   HP KECIL
+========================= */
+
+@media (max-width: 380px) {
+
+    body:not(.desktop-mode) #stock-list {
+        height: 300px;
+        max-height: 300px;
+    }
+
+}
+  
+        /* =========================
+           RIGHT COLUMN
+        ========================= */
+
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* =========================
+           GRAFIK
+        ========================= */
+
+        .chart-container {
+            position: relative;
+            height: 210px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* =========================
+           TRANSAKSI HP
+        ========================= */
+
+        .trade-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn-buy {
+            background-color: #4caf50;
+            color: white;
+            padding: 13px;
+        }
+
+        .btn-buy:hover {
+            background-color: #45a049;
+        }
+
+        .btn-sell {
+            background-color: #f44336;
+            color: white;
+            padding: 13px;
+        }
+
+        .btn-sell:hover {
+            background-color: #da190b;
+        }
+
+        /* JUAL SEMUA */
+
+        .btn-sell-all {
+            width: 100%;
+            background-color: #9c27b0;
+            color: white;
+            padding: 13px;
+            margin-top: 8px;
+        }
+
+        .btn-sell-all:hover {
+            background-color: #7b1fa2;
+        }
+
+
+        /* =====================================================
+           MODE DESKTOP
+        ===================================================== */
+
+        body.desktop-mode {
+            padding: 20px;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            min-height: 100vh;
+        }
+
+        body.desktop-mode .dashboard-container {
+            width: 100%;
+            max-width: 1100px;
+
+            padding: 20px;
+
+            display: grid;
+
+            grid-template-columns: 320px minmax(0, 1fr);
+
+            gap: 20px;
+        }
+
+        body.desktop-mode .header-title {
+            grid-column: 1 / -1;
+        }
+
+        body.desktop-mode .header-title h2 {
+            font-size: 20px;
+        }
+
+        body.desktop-mode .card {
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        body.desktop-mode .stock-item {
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+
+        body.desktop-mode .stock-name {
+            font-size: 15px;
+        }
+
+        body.desktop-mode .stock-price {
+            font-size: 15px;
+        }
+
+        body.desktop-mode .chart-container {
+            height: 250px;
+        }
+
+        body.desktop-mode .trade-panel {
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 15px;
+
+            align-items: center;
+        }
+
+        body.desktop-mode .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        body.desktop-mode .btn-buy,
+        body.desktop-mode .btn-sell {
+            flex: 1;
+        }
+
+        body.desktop-mode .btn-sell-all {
+            margin-top: 8px;
+        }
+
+
+        /* =====================================================
+           HP KECIL
+        ===================================================== */
+
+        @media (max-width: 380px) {
+
+            body {
+                padding: 5px;
+            }
+
+            .dashboard-container {
+                padding: 9px;
+            }
+
+            .header-title h2 {
+                font-size: 15px;
+            }
+
+            .mode-button {
+                font-size: 10px;
+                padding: 7px 8px;
+            }
+
+            .card {
+                padding: 10px;
+            }
+
+            .chart-container {
+                height: 180px;
+            }
+
+            .stock-item {
+                padding: 9px;
+            }
+
+            .stock-name,
+            .stock-price {
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <!-- HEADER -->
+
+    <div class="header-title">
+
+        <h2>
+            STOCKA 🚀
+        </h2>
+
+        <button
+            class="mode-button"
+            id="modeButton"
+            onclick="toggleMode()">
+            💻 Versi Desktop
+        </button>
+
+    </div>
+
+
+    <!-- =====================================================
+         SALDO
+    ====================================================== -->
+
+    <div class="left-column">
+
+        <div class="card">
+
+            <div style="font-size: 13px; color: #aaa;">
+                Saldo kamu Saat Ini:
+            </div>
+
+            <div style="
+                font-size: 22px;
+                font-weight: bold;
+                color: #ffeb3b;
+                margin: 5px 0;
+            ">
+                Rp <span id="balance">0</span>
+            </div>
+
+            <div class="topup-group">
+
+                <input
+                    type="number"
+                    id="topup-amount"
+                    placeholder="Nominal Top Up"
+                    min="10000"
+                    step="10000"
+                >
+
+                <button
+                    class="btn-topup"
+                    onclick="topUp()">
+                    Top Up
+                </button>
+              
+              <button
+                class="btn-withdraw"
+                onclick="openWithdraw()">
+                penarikan
+             </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             DAFTAR SAHAM
+        ================================================== -->
+
+        <div style="
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 14px;
+        ">
+            Daftar Pasar Saham:
+        </div>
+
+        <div id="stock-list"></div>
+
+    </div>
+
+
+    <!-- =====================================================
+         GRAFIK + TRANSAKSI
+    ====================================================== -->
+
+    <div class="right-column">
+
+        <!-- GRAFIK -->
+
+        <div class="card" style="margin-bottom: 0;">
+
+            <div style="
+                font-weight: bold;
+                font-size: 15px;
+            ">
+
+                Grafik Saham:
+
+                <span
+                    id="chart-title"
+                    style="color:#2196F3;">
+                    -
+                </span>
+
+            </div>
+
+            <div class="chart-container">
+
+                <canvas id="stockChart"></canvas>
+
+            </div>
+
+        </div>
+
+
+        <!-- =================================================
+             TRANSAKSI
+        ================================================== -->
+
+        <div class="card" style="margin-bottom: 0;">
+
+            <div class="trade-panel">
+
+                <div>
+
+                    <div style="
+                        font-weight: bold;
+                        font-size: 15px;
+                        margin-bottom: 5px;
+                    ">
+
+                        Transaksi:
+
+                        <span
+                            id="selected-stock-name"
+                            style="color:#2196F3;">
+                            -
+                        </span>
+
+                    </div>
+
+
+                    <div style="
+                        font-size: 13px;
+                        color: #aaa;
+                    ">
+
+                        Saham dimiliki:
+
+                        <b
+                            id="owned-shares"
+                            style="color:#fff;">
+                            0
+                        </b>
+
+                        LoT
+
+                    </div>
+
+
+                    <div style="
+                        font-size: 13px;
+                        color: #aaa;
+                    ">
+
+                        Avg Buy:
+
+                        <b>
+                            Rp <span id="avg-price">0</span>
+                        </b>
+
+                    </div>
+
+
+                    <div style="
+                        font-size: 13px;
+                        color: #aaa;
+                        margin-top: 3px;
+                    ">
+
+                        Estimasi PnL:
+
+                        <span
+                            id="pnl-val"
+                            style="font-weight: bold;">
+                            Rp 0
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- JUMLAH SAHAM -->
+
+                <div>
+
+                    <label style="
+                        font-size: 12px;
+                        color: #ccc;
+                    ">
+                        Jumlah lot Saham:
+                    </label>
+
+
+                    <input
+                        type="number"
+                        id="trade-amount"
+                        value="100"
+                        min="1"
+                        style="
+                            width: 100%;
+                            margin-top: 5px;
+                            margin-bottom: 8px;
+                        "
+                    >
+
+
+                    <!-- BELI / JUAL -->
+
+                    <div class="btn-group">
+
+                        <button
+                            class="btn-buy"
+                            onclick="buyStock()">
+                            Buy
+                        </button>
+
+                        <button
+                            class="btn-sell"
+                            onclick="sellStock()">
+                            Sell LoT
+                        </button>
+
+                    </div>
+
+
+                    <!-- JUAL SEMUA -->
+
+                    <button
+                        class="btn-sell-all"
+                        onclick="sellAllStock()">
+                        Sell All LoT
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+  <!-- =========================
+     POPUP TARIK DANA
+========================= -->
+
+<div
+    class="withdraw-overlay"
+    id="withdrawOverlay">
+
+    <div class="withdraw-window">
+
+        <div class="withdraw-title">
+            Penarikan saldo
+        </div>
+
+        <!-- FORM -->
+
+        <div id="withdrawForm">
+
+            <div style="font-size:12px;color:#aaa;">
+                Saldo tersedia:
+            </div>
+
+            <div style="
+                font-size:20px;
+                font-weight:bold;
+                color:#ffeb3b;
+                margin-top:5px;
+            ">
+                Rp <span id="withdrawBalance">0</span>
+            </div>
+
+
+            <!-- NOMINAL -->
+
+            <label class="withdraw-label">
+                Nominal Penarikan
+            </label>
+
+            <input
+                type="number"
+                id="withdrawAmount"
+                placeholder="Masukkan nominal"
+                min="5000"
+                style="width:100%;"
+            >
+
+
+            <!-- AKUN VIRTUAL -->
+
+            <label class="withdraw-label">
+                Akun Virtual
+            </label>
+
+            <select
+                id="virtualAccount"
+                class="withdraw-select">
+
+                <option value="DANA">
+                    DANA
+                </option>
+
+                <option value="OVO">
+                    OVO
+                </option>
+
+                <option value="GOPAY">
+                    GoPay
+                </option>
+
+                <option value="SHOPEEPAY">
+                    ShopeePay
+                </option>
+
+            </select>
+
+
+            <!-- NOMOR AKUN -->
+
+            <label class="withdraw-label">
+                Nomor Akun Virtual
+            </label>
+
+            <input
+                type="tel"
+                id="virtualNumber"
+                placeholder="Masukkan nomor akun"
+                style="width:100%;"
+            >
+
+
+            <!-- BUTTON -->
+
+            <div class="withdraw-buttons">
+
+                <button
+                    class="btn-cancel-withdraw"
+                    onclick="closeWithdraw()">
+                    BATAL
+                </button>
+
+                <button
+                    class="btn-confirm-withdraw"
+                    onclick="startWithdraw()">
+                    TARIK SEKARANG
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- LOADING -->
+
+        <div
+            class="withdraw-loading"
+            id="withdrawLoading">
+
+            <div class="withdraw-loading-text">
+                Memproses penarikan...
+            </div>
+
+            <div
+                class="withdraw-countdown"
+                id="withdrawCountdown">
+                5
+            </div>
+
+            <div style="
+                font-size:12px;
+                color:#aaa;
+                margin-top:5px;
+            ">
+                Mohon tunggu...
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* =====================================================
+       DATA
+    ====================================================== */
+
+    let balance = 0;
+
+    let selectedStockKey = "GOTO";
+
+    let stockChart = null;
+
+
+    let stocks = {
+
+        "GOTO": {
+            name: "GOTO (GoTo Gojek)",
+            price: 80,
+            change: 0,
+            owned: 0,
+            avgPrice: 0,
+            volatility: 0.03,
+            history: []
+        },
+
+        "BBCA": {
+            name: "BBCA (Bank Central Asia)",
+            price: 9500,
+            change: 0,
+            owned: 0,
+            avgPrice: 0,
+            volatility: 0.01,
+            history: []
+        },
+
+        "TLKM": {
+            name: "TLKM (Telkom Ind.)",
+            price: 3800,
+            change: 0,
+            owned: 0,
+            avgPrice: 0,
+            volatility: 0.015,
+            history: []
+        },
+
+        "UNVR": {
+            name: "UNVR (Unilever)",
+            price: 2700,
+            change: 0,
+            owned: 0,
+            avgPrice: 0,
+            volatility: 0.02,
+            history: []
+        },
+      
+       "BBRI": {
+        name: "BBRI (Bank Rakyat Indonesia)",
+        price: 4200,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.012,
+        history: []
+    },
+
+    "BMRI": {
+        name: "BMRI (Bank Mandiri)",
+        price: 5200,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.013,
+        history: []
+    },
+
+    "BBNI": {
+        name: "BBNI (Bank Negara Indonesia)",
+        price: 4600,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.014,
+        history: []
+    },
+
+    "BRIS": {
+        name: "BRIS (Bank Syariah Indonesia)",
+        price: 2800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.018,
+        history: []
+    },
+
+    "ARTO": {
+        name: "ARTO (Bank Jago)",
+        price: 2300,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.025,
+        history: []
+    },
+
+    "ADRO": {
+        name: "ADRO (Adaro Energy)",
+        price: 2500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.022,
+        history: []
+    },
+
+    "PTBA": {
+        name: "PTBA (Bukit Asam)",
+        price: 2700,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.018,
+        history: []
+    },
+
+    "ITMG": {
+        name: "ITMG (Indo Tambangraya)",
+        price: 28000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.02,
+        history: []
+    },
+
+    "ANTM": {
+        name: "ANTM (Aneka Tambang)",
+        price: 3200,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.025,
+        history: []
+    },
+
+    "MDKA": {
+        name: "MDKA (Merdeka Copper Gold)",
+        price: 1800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.027,
+        history: []
+    },
+
+    "INCO": {
+        name: "INCO (Vale Indonesia)",
+        price: 3800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.021,
+        history: []
+    },
+
+    "AMMN": {
+        name: "AMMN (Amman Mineral)",
+        price: 6000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.026,
+        history: []
+    },
+
+    "ASII": {
+        name: "ASII (Astra International)",
+        price: 4800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.012,
+        history: []
+    },
+
+    "AUTO": {
+        name: "AUTO (Astra Otoparts)",
+        price: 2300,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.018,
+        history: []
+    },
+
+    "GGRM": {
+        name: "GGRM (Gudang Garam)",
+        price: 16000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.015,
+        history: []
+    },
+
+    "HMSP": {
+        name: "HMSP (HM Sampoerna)",
+        price: 800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.016,
+        history: []
+    },
+
+    "ICBP": {
+        name: "ICBP (Indofood CBP)",
+        price: 11000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.012,
+        history: []
+    },
+
+    "INDF": {
+        name: "INDF (Indofood Sukses Makmur)",
+        price: 7500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.013,
+        history: []
+    },
+
+    "MYOR": {
+        name: "MYOR (Mayora Indah)",
+        price: 2500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.015,
+        history: []
+    },
+
+    "KLBF": {
+        name: "KLBF (Kalbe Farma)",
+        price: 1600,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.014,
+        history: []
+    },
+
+    "SIDO": {
+        name: "SIDO (Sido Muncul)",
+        price: 600,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.017,
+        history: []
+    },
+
+    "ACES": {
+        name: "ACES (Ace Hardware)",
+        price: 700,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.019,
+        history: []
+    },
+
+    "MAPI": {
+        name: "MAPI (Mitra Adiperkasa)",
+        price: 1500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.021,
+        history: []
+    },
+
+    "ERAA": {
+        name: "ERAA (Erajaya Swasembada)",
+        price: 500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.023,
+        history: []
+    },
+
+    "EMTK": {
+        name: "EMTK (Elang Mahkota Teknologi)",
+        price: 550,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.026,
+        history: []
+    },
+
+    "BUKA": {
+        name: "BUKA (Bukalapak)",
+        price: 120,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.032,
+        history: []
+    },
+
+    "BELI": {
+        name: "BELI (Global Digital Niaga)",
+        price: 250,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.035,
+        history: []
+    },
+
+    "SMGR": {
+        name: "SMGR (Semen Indonesia)",
+        price: 3000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.016,
+        history: []
+    },
+
+    "INTP": {
+        name: "INTP (Indocement)",
+        price: 7000,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.014,
+        history: []
+    },
+
+    "WIKA": {
+        name: "WIKA (Wijaya Karya)",
+        price: 500,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.028,
+        history: []
+    },
+
+    "PTPP": {
+        name: "PTPP (PP Persero)",
+        price: 650,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.027,
+        history: []
+    },
+
+    "JSMR": {
+        name: "JSMR (Jasa Marga)",
+        price: 4800,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.016,
+        history: []
+    },
+
+    "PGAS": {
+        name: "PGAS (Perusahaan Gas Negara)",
+        price: 1600,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.022,
+        history: []
+    },
+
+    "EXCL": {
+        name: "EXCL (XL Axiata)",
+        price: 2200,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.018,
+        history: []
+    },
+
+    "ISAT": {
+        name: "ISAT (Indosat)",
+        price: 2400,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.021,
+        history: []
+    },
+
+    "TOWR": {
+        name: "TOWR (Sarana Menara Nusantara)",
+        price: 700,
+        change: 0,
+        owned: 0,
+        avgPrice: 0,
+        volatility: 0.015,
+        history: []
+    }
+
+};
+
+// =========================
+// HISTORY AWAL 15 PERGERAKAN
+// =========================
+
+for (let key in stocks) {
+
+    let stock = stocks[key];
+
+    let p = stock.price;
+
+    for (let i = 0; i < 15; i++) {
+
+        let movement =
+            (Math.random() * 2 - 1) *
+            stock.volatility;
+
+        p += p * movement;
+
+        if (p < 10) {
+            p = 10;
+        }
+
+        stock.history.push(p);
+    }
+
+    // Harga terakhir menjadi harga saham saat dibuka
+    stock.price = p;
+}
+
+    /* =====================================================
+       FORMAT RUPIAH
+    ====================================================== */
+
+    function formatRP(num) {
+
+        return new Intl.NumberFormat('id-ID')
+            .format(Math.round(num));
+
+    }
+
+
+    /* =====================================================
+       MODE HP / DESKTOP
+    ====================================================== */
+
+    function toggleMode() {
+
+        const body =
+            document.body;
+
+        const button =
+            document.getElementById(
+                "modeButton"
+            );
+
+
+        if (
+            body.classList.contains(
+                "desktop-mode"
+            )
+        ) {
+
+            body.classList.remove(
+                "desktop-mode"
+            );
+
+            button.innerHTML =
+                "💻 Versi Desktop";
+
+        } else {
+
+            body.classList.add(
+                "desktop-mode"
+            );
+
+            button.innerHTML =
+                "📱 Versi HP";
+
+        }
+
+
+        if (stockChart) {
+
+            setTimeout(function() {
+
+                stockChart.resize();
+
+                stockChart.update();
+
+            }, 150);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       CHART
+    ====================================================== */
+
+    function initChart() {
+
+        const ctx =
+            document
+            .getElementById(
+                'stockChart'
+            )
+            .getContext('2d');
+
+
+        stockChart = new Chart(
+            ctx,
+            {
+
+                type: 'line',
+
+                data: {
+
+                    labels:
+                        Array(12).fill(''),
+
+                    datasets: [{
+
+                        label:
+                            'Harga (Rp)',
+
+                        data:
+                            stocks[
+                                selectedStockKey
+                            ].history,
+
+                        borderColor:
+                            '#4caf50',
+
+                        borderWidth: 2,
+
+                        fill: false,
+
+                        tension: 0.2,
+
+                        pointRadius: 0
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    plugins: {
+
+                        legend: {
+                            display: false
+                        }
+
+                    },
+
+                    scales: {
+
+                        x: {
+                            display: false
+                        },
+
+                        y: {
+
+                            grid: {
+                                color: '#333'
+                            },
+
+                            ticks: {
+
+                                color: '#888',
+
+                                font: {
+                                    size: 11
+                                }
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+        );
+
+    }
+
+
+    /* =====================================================
+       UPDATE CHART
+    ====================================================== */
+
+    function updateChart() {
+
+        if (!stockChart)
+            return;
+
+
+        let currentStock =
+            stocks[
+                selectedStockKey
+            ];
+
+
+        stockChart.data.datasets[0].data =
+            currentStock.history;
+
+
+        let firstPrice =
+            currentStock.history[0];
+
+
+        let lastPrice =
+            currentStock.history[
+                currentStock.history.length - 1
+            ];
+
+
+        let color =
+            lastPrice >= firstPrice
+                ? '#4caf50'
+                : '#f44336';
+
+
+        stockChart.data.datasets[0]
+            .borderColor =
+            color;
+
+
+        stockChart.update();
+
+    }
+
+
+    /* =====================================================
+       TOP UP
+    ====================================================== */
+
+    function topUp() {
+
+        let input =
+            document.getElementById(
+                'topup-amount'
+            );
+
+
+        let amount =
+            parseFloat(
+                input.value
+            );
+
+
+        if (
+            !isNaN(amount) &&
+            amount > 0
+        ) {
+
+            balance += amount;
+
+            input.value = '';
+
+            updateUI();
+
+
+            alert(
+                `Top Up Berhasil! Saldo ditambah Rp ${formatRP(amount)}`
+            );
+
+        } else {
+
+            alert(
+                "Masukkan nominal Top Up yang valid!"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       PILIH SAHAM
+    ====================================================== */
+
+    function selectStock(key) {
+
+        selectedStockKey = key;
+
+        renderStockList();
+
+        updateUI();
+
+        updateChart();
+
+        /*
+         * Pada HP, setelah saham ditekan,
+         * otomatis pindah ke grafik.
+         */
+
+        if (
+            !document.body.classList.contains(
+                "desktop-mode"
+            )
+        ) {
+
+            setTimeout(function() {
+
+                document
+                    .getElementById(
+                        "chart-title"
+                    )
+                    .scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+            }, 100);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       HARGA BERGERAK
+    ====================================================== */
+
+function updateStockPrices() {
+
+    for (let key in stocks) {
+
+        let stock = stocks[key];
+
+        let roll = Math.random();
+
+        let changePercent = 0;
+
+
+        /* ==========================================
+           8% TIDAK BERGERAK
+        ========================================== */
+
+        if (roll < 0.08) {
+
+            changePercent = 0;
+
+        }
+
+
+        /* ==========================================
+           5% EVENT EKSTREM
+        ========================================== */
+
+        else if (roll < 0.13) {
+
+            let extremeRoll = Math.random();
+
+
+            // +30% sampai +50%
+            // SUPER LANGKA
+
+            if (extremeRoll < 0.04) {
+
+                changePercent =
+                    0.30 +
+                    Math.random() * 0.20;
+
+            }
+
+
+            // +10% sampai +30%
+            // SANGAT JARANG
+
+            else if (extremeRoll < 0.16) {
+
+                changePercent =
+                    0.10 +
+                    Math.random() * 0.20;
+
+            }
+
+
+            // +5% sampai +10%
+
+            else if (extremeRoll < 0.50) {
+
+                changePercent =
+                    0.05 +
+                    Math.random() * 0.05;
+
+            }
+
+
+            // -30% sampai -10%
+            // SANGAT-SANGAT JARANG
+
+            else if (extremeRoll < 0.54) {
+
+                changePercent =
+                    -0.10 -
+                    Math.random() * 0.20;
+
+            }
+
+
+            // -5% sampai -10%
+
+            else {
+
+                changePercent =
+                    -0.05 -
+                    Math.random() * 0.05;
+
+            }
+
+        }
+
+
+        /* ==========================================
+           87% GERAK NORMAL
+        ========================================== */
+
+        else {
+
+            let direction =
+                Math.random() < 0.5
+                    ? -1
+                    : 1;
+
+
+            let normalMove =
+                Math.random() *
+                stock.volatility;
+
+
+            changePercent =
+                direction *
+                normalMove;
+
+        }
+
+
+        /* ==========================================
+           TERAPKAN PERUBAHAN
+        ========================================== */
+
+        stock.change =
+            changePercent * 100;
+
+
+        stock.price +=
+            stock.price *
+            changePercent;
+
+
+        /* Harga minimal */
+
+        if (stock.price < 10) {
+
+            stock.price = 10;
+
+        }
+
+
+        /* Simpan history */
+
+        stock.history.push(
+            stock.price
+        );
+
+
+        if (
+            stock.history.length > 15
+        ) {
+
+            stock.history.shift();
+
+        }
+
+    }
+
+
+    renderStockList();
+
+    updateUI();
+
+    updateChart();
+
+}
+    /* =====================================================
+       RENDER SAHAM
+    ====================================================== */
+
+    function renderStockList() {
+
+        let container =
+            document.getElementById(
+                'stock-list'
+            );
+
+
+        container.innerHTML = '';
+
+
+        for (
+            let key in stocks
+        ) {
+
+            let stock =
+                stocks[key];
+
+
+            let activeClass =
+                key === selectedStockKey
+                    ? 'active'
+                    : '';
+
+
+            let changeClass =
+                stock.change >= 0
+                    ? 'up'
+                    : 'down';
+
+
+            let symbol =
+                stock.change >= 0
+                    ? '▲'
+                    : '▼';
+
+
+            let item =
+                document.createElement(
+                    'div'
+                );
+
+
+            item.className =
+                `stock-item ${activeClass}`;
+
+
+            item.onclick =
+                () => selectStock(key);
+
+
+            item.innerHTML = `
+
+                <div>
+
+                    <div class="stock-name">
+                        ${key}
+                    </div>
+
+                    <div style="
+                        font-size:11px;
+                        color:#aaa;
+                    ">
+                        Owned:
+                        ${formatRP(stock.owned)}
+                        Lot
+                    </div>
+
+                </div>
+
+
+                <div>
+
+                    <div class="stock-price">
+                        Rp ${formatRP(stock.price)}
+                    </div>
+
+                    <div
+                        class="${changeClass}"
+                        style="
+                            font-size:12px;
+                            text-align:right;
+                        "
+                    >
+                        ${symbol}
+                        ${Math.abs(
+                            stock.change
+                        ).toFixed(2)}%
+                    </div>
+
+                </div>
+
+            `;
+
+
+            container.appendChild(item);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       BELI
+    ====================================================== */
+
+    function buyStock() {
+
+        let sharesToBuy =
+            parseInt(
+                document.getElementById(
+                    'trade-amount'
+                ).value
+            );
+
+
+        let stock =
+            stocks[
+                selectedStockKey
+            ];
+
+
+        if (
+            isNaN(sharesToBuy) ||
+            sharesToBuy <= 0
+        ) {
+
+            alert(
+                "Masukkan jumlah LoT saham yang valid!"
+            );
+
+            return;
+
+        }
+
+
+        let totalCost =
+            stock.price *
+            sharesToBuy;
+
+
+        if (
+            balance >= totalCost
+        ) {
+
+            let totalSpent =
+                (
+                    stock.owned *
+                    stock.avgPrice
+                ) +
+                totalCost;
+
+
+            stock.owned +=
+                sharesToBuy;
+
+
+            stock.avgPrice =
+                totalSpent /
+                stock.owned;
+
+
+            balance -=
+                totalCost;
+
+
+            updateUI();
+
+            renderStockList();
+
+        } else {
+
+            alert(
+                "Saldo kamu tidak cukup untuk pembelian ini!"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       JUAL
+    ====================================================== */
+
+    function sellStock() {
+
+        let sharesToSell =
+            parseInt(
+                document.getElementById(
+                    'trade-amount'
+                ).value
+            );
+
+
+        let stock =
+            stocks[
+                selectedStockKey
+            ];
+
+
+        if (
+            isNaN(sharesToSell) ||
+            sharesToSell <= 0
+        ) {
+
+            alert(
+                "Masukkan jumlah LoT saham yang valid!"
+            );
+
+            return;
+
+        }
+
+
+        if (
+            stock.owned >= sharesToSell
+        ) {
+
+            let totalRevenue =
+                stock.price *
+                sharesToSell;
+
+
+            stock.owned -=
+                sharesToSell;
+
+
+            balance +=
+                totalRevenue;
+
+
+            if (
+                stock.owned === 0
+            ) {
+
+                stock.avgPrice = 0;
+
+            }
+
+
+            updateUI();
+
+            renderStockList();
+
+        } else {
+
+            alert(
+                "Jumlah saham yang dimiliki tidak mencukupi!"
+            );
+
+        }
+
+    }
+
+
+    /* =====================================================
+       JUAL SEMUA
+    ====================================================== */
+
+    function sellAllStock() {
+
+        let stock =
+            stocks[
+                selectedStockKey
+            ];
+
+
+        if (
+            stock.owned <= 0
+        ) {
+
+            alert(
+                "Kamu tidak memiliki saham ini!"
+            );
+
+            return;
+
+        }
+
+
+        let totalRevenue =
+            stock.price *
+            stock.owned;
+
+
+        let soldShares =
+            stock.owned;
+
+
+        balance +=
+            totalRevenue;
+
+
+        stock.owned = 0;
+
+        stock.avgPrice = 0;
+
+
+        updateUI();
+
+        renderStockList();
+
+
+        alert(
+            `Sell All Berhasil! ${formatRP(soldShares)} lembar ${selectedStockKey} terjual seharga Rp ${formatRP(totalRevenue)}`
+        );
+
+    }
+
+
+    /* =====================================================
+       UPDATE UI
+    ====================================================== */
+
+    function updateUI() {
+
+        document.getElementById(
+            'balance'
+        ).innerText =
+            formatRP(balance);
+
+
+        let stock =
+            stocks[
+                selectedStockKey
+            ];
+
+
+        document.getElementById(
+            'chart-title'
+        ).innerText =
+            stock.name;
+
+
+        document.getElementById(
+            'selected-stock-name'
+        ).innerText =
+            stock.name;
+
+
+        document.getElementById(
+            'owned-shares'
+        ).innerText =
+            formatRP(stock.owned);
+
+
+        document.getElementById(
+            'avg-price'
+        ).innerText =
+            formatRP(stock.avgPrice);
+
+
+        let pnlEl =
+            document.getElementById(
+                'pnl-val'
+            );
+
+
+        if (
+            stock.owned > 0
+        ) {
+
+            let currentValue =
+                stock.owned *
+                stock.price;
+
+
+            let investedValue =
+                stock.owned *
+                stock.avgPrice;
+
+
+            let pnl =
+                currentValue -
+                investedValue;
+
+
+            pnlEl.innerText =
+                (
+                    pnl >= 0
+                        ? "+ Rp "
+                        : "- Rp "
+                ) +
+                formatRP(
+                    Math.abs(pnl)
+                );
+
+
+            pnlEl.className =
+                pnl >= 0
+                    ? "up"
+                    : "down";
+
+        } else {
+
+            pnlEl.innerText =
+                "Rp 0";
+
+
+            pnlEl.className =
+                "";
+
+        }
+
+    }
+  
+  /* =========================
+   TARIK DANA
+========================= */
+
+function openWithdraw() {
+
+    document.getElementById("withdrawOverlay").style.display = "flex";
+
+    document.getElementById("withdrawBalance").innerText =
+        formatRP(balance);
+
+    document.getElementById("withdrawForm").style.display = "block";
+
+    document.getElementById("withdrawLoading").style.display = "none";
+}
+
+
+function closeWithdraw() {
+
+    document.getElementById("withdrawOverlay").style.display = "none";
+
+}
+
+
+function startWithdraw() {
+
+    let amount =
+        parseFloat(
+            document.getElementById("withdrawAmount").value
+        );
+
+    let account =
+        document.getElementById("virtualAccount").value;
+
+    let number =
+        document.getElementById("virtualNumber").value.trim();
+
+
+    /* Cek nominal */
+
+    if (isNaN(amount) || amount <= 0) {
+
+        alert("Masukkan nominal penarikan yang valid!");
+
+        return;
+    }
+
+
+    /* Cek nomor akun */
+
+    if (number === "") {
+
+        alert("Masukkan nomor akun anda!");
+
+        return;
+    }
+
+
+    /* Cek saldo */
+
+    if (amount > balance) {
+
+        alert("Saldo kamu tidak cukup!");
+
+        return;
+    }
+
+
+    /* Tampilkan loading */
+
+    document.getElementById("withdrawForm").style.display =
+        "none";
+
+    document.getElementById("withdrawLoading").style.display =
+        "block";
+
+
+    let countdown = 5;
+
+    document.getElementById("withdrawCountdown").innerText =
+        countdown;
+
+
+    let timer = setInterval(function() {
+
+        countdown--;
+
+        document.getElementById("withdrawCountdown").innerText =
+            countdown;
+
+
+        if (countdown <= 0) {
+
+            clearInterval(timer);
+
+
+            /* Kurangi saldo */
+
+            balance -= amount;
+
+            updateUI();
+
+
+            /* Kembalikan form */
+
+            document.getElementById("withdrawLoading").style.display =
+                "none";
+
+            document.getElementById("withdrawForm").style.display =
+                "block";
+
+
+            document.getElementById("withdrawAmount").value = "";
+
+            document.getElementById("virtualNumber").value = "";
+
+
+            closeWithdraw();
+
+
+            alert(
+                "Penarikan berhasil!\n\n" +
+                "Nominal: Rp " +
+                formatRP(amount) +
+                "\nAkun: " +
+                account +
+                "\nNomor: " +
+                number +
+                "\n\nSaldo kamu telah berkurang."
+            );
+
+        }
+
+    }, 1000);
+
+}
+
+
+    /* =====================================================
+       INIT
+    ====================================================== */
+
+    renderStockList();
+
+    updateUI();
+
+    initChart();
+
+
+    /* =====================================================
+       HARGA UPDATE SETIAP 2 DETIK
+    ====================================================== */
+
+    setInterval(
+        updateStockPrices,
+        2000
+    );
+
+</script>
+
+</body>
+</html>
